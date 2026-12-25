@@ -89,35 +89,45 @@ bool life_follow_parent(TideWorld *w) {
 }
 
 const char *life_name(const Resident *p) {
-#define NAMES(s) {s "川", s "禾", s "舟", s "雨", s "林", s "云", s "岩", s "溪", \
-                  s "枫", s "青", s "海", s "竹", s "月", s "岚", s "远", s "星"}
+    // The family colour identifies the line. Each has its own 16-name cycle.
     static const char names[LIFE_COUNT][16][7] = {
-        NAMES("江"), NAMES("沈"), NAMES("叶"), NAMES("苏"), NAMES("陆"), NAMES("顾")
+        {"Kai", "Lia", "Mae", "Reed", "Finn", "Joss", "Rio", "Ari",
+         "Kit", "Gray", "Lee", "Remy", "Pip", "Beck", "Ren", "Skye"},
+        {"Sage", "Jade", "Wren", "Nia", "Rain", "Rue", "Indy", "Blair",
+         "Jude", "Asa", "Rory", "Lux", "Robin", "Jai", "Sid", "Brook"},
+        {"Drew", "Max", "Shay", "Zia", "Ray", "Lane", "Rin", "Blake",
+         "Eden", "Jin", "Rey", "Arden", "Vale", "Glen", "Shiloh", "Sam"},
+        {"Avery", "Jean", "Toby", "Cory", "Paz", "Joel", "Rumi", "Aster",
+         "Rae", "Mika", "Jules", "Kerry", "Theo", "Cruz", "Moss", "Quinn"},
+        {"Noor", "Rye", "Fox", "Alex", "Briar", "Reese", "Toni", "Tess",
+         "Ashby", "Tate", "Casey", "Ariel", "Ivy", "Ezra", "Lark", "Ellis"},
+        {"Riley", "Rex", "Emery", "Noel", "Cleo", "Sasha", "Dell", "Jody",
+         "Kei", "Echo", "Teal", "Frost", "Oak", "Cove", "Wynn", "Nova"}
     };
-#undef NAMES
     return names[p->family][(p->generation - 1 + p->family * 3) % 16];
 }
 
 const char *life_role(const Resident *p) {
     static const char *const names[LIFE_ROLES] = {
-        "婴儿", "孩童", "农人", "樵夫", "工匠", "士兵", "校尉", "将军", "国君", "长者"
+        "Baby", "Child", "Farmer", "Logger", "Builder", "Soldier", "Officer", "General", "Ruler", "Elder"
     };
     return names[p->role];
 }
 
 const char *life_activity(const Resident *p) {
     static const char *const names[LIFE_ACTS] = {
-        "安睡", "玩耍", "学艺", "耕田", "伐木", "建房", "成婚", "育儿", "操练",
-        "巡逻", "行军", "交战", "理政", "颐养", "避难", "归家", "阵亡", "离世"
+        "Sleeping", "Playing", "Learning", "Farming", "Logging", "Building",
+        "Marrying", "Parenting", "Training", "On patrol", "Marching", "In battle",
+        "Governing", "Retired", "Fleeing", "Going home", "Fallen", "Died"
     };
     return names[p->activity];
 }
 
 const char *life_event(int type) {
     static const char *const names[LIFE_EVENTS] = {
-        "呱呱坠地", "拜师学艺", "初收稻谷", "进林伐木", "建成新家", "结为伴侣",
-        "喜得一子", "喜得一女", "应征入伍", "初上战场", "升为校尉", "拜为将军",
-        "自立建国", "迁往新家", "故国陷落", "卸甲归田", "战死沙场", "寿终正寝"
+        "Born", "Learned a trade", "First harvest", "Cut timber", "Built a home", "Got married",
+        "Had a son", "Had a daughter", "Joined the army", "First battle", "Made officer", "Made general",
+        "Founded a realm", "Moved house", "Homeland fell", "Left the army", "Fell in battle", "Died of old age"
     };
     return (unsigned)type < LIFE_EVENTS ? names[type] : "";
 }
