@@ -7,23 +7,23 @@ enum { KING_COUNT=24, MAX_GOLD=999, MAX_KNOWLEDGE=999, FORT_KNOWLEDGE=32, STEAM_
 
 const char *era_title(int type){
     static const char *const titles[]={
-        "筑起城堡","进入工业时代","新王登基","叛军改朝换代","旧城成遗迹",
-        "发现古城遗迹","建成港口","开辟航线","商船获利","遭海盗劫掠"
+        "builds a castle","industrializes","crowns a king","sees a coup","loses a town",
+        "finds ruins","opens a port","opens a route","profits at sea","faces pirates"
     };
     _Static_assert(sizeof titles / sizeof titles[0] == ERA_EVENT_END-ERA_CASTLE,"event labels");
     return type>=ERA_CASTLE && type<ERA_EVENT_END ? titles[type-ERA_CASTLE] : "";
 }
 
 const char *era_stage(int stage){
-    static const char *const names[]={"茅屋","城堡","工业"};
+    static const char *const names[]={"Huts","Castles","Industry"};
     return (unsigned)stage<ERA_STAGES?names[stage]:"";
 }
 
 const char *era_king(int king){
     static const char *const names[KING_COUNT]={
-        "望川","明河","云舟","寒山","东海","平沙","星野","鸣泉",
-        "知秋","千岩","朔风","竹青","长林","凌霄","金羽","白石",
-        "冬阳","青禾","无涯","清溪","天野","南星","北辰","昭明"
+        "Alden","Orin","Leif","Galen","Otto","Dorian","Bram","Cyrus",
+        "Auden","Toren","Ivo","Lucan","Edric","Ronan","Felix","Oren",
+        "Hugo","Cedric","Silas","Evren","Jasper","Soren","Leon","Elias"
     };
     if(king>=128 && king<128+16*LIFE_COUNT){
         Resident ruler={.family=(king-128)/16,.generation=1+king%16};

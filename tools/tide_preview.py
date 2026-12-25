@@ -24,6 +24,6 @@ assert template.count('__WASM_BASE64__') == 1
 page = template.replace('__WASM_BASE64__', base64.b64encode(wasm.read_bytes()).decode())
 license = (ROOT / 'LICENSE').read_text() + '\n' + (ROOT / 'assets/fonts/OFL.txt').read_text()
 page = page.replace('</body>', '<script type="text/plain" id="licenses">'+license+'</script>\n</body>')
-output = BUILD / "万象沙盘2.0.html"
+output = BUILD / "Living-Atlas-2.0.html"
 output.write_text(page, encoding='utf-8')
 print(output, output.stat().st_size)

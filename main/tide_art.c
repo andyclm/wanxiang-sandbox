@@ -59,7 +59,7 @@ static void star(int x,int y,int r,Ink c) {
     if (r>3) box(x-1,y-1,3,3,c);
 }
 
-// 字符表按码点排序。界面使用仓库自带的 4bpp 字体子集，字符范围在主机门禁验证。
+// The bundled 4bpp glyphs are sorted by code point and checked by host tests.
 static const TideGlyph *next_glyph(const char **s) {
     const unsigned char *b=(const unsigned char*)*s;
     unsigned cp=*b++;
@@ -109,9 +109,12 @@ static int number(int x,int y,uint32_t n,Ink c){
 #define BLUE C(42bcde)
 
 static const Ink banner[K+1]={DEEP,C(f14b3e),C(2486f5),C(ffae20),C(b75cdd),C(04b592),C(ff759c)};
-static const char *const name[K+1]={"荒野","赤岚","海陵","朝金","紫宸","碧川","桃源"};
-static const char *const views[]={"地理","疆域","山川","近景","一生"};
-static const char *const actions[]={"降雨","造林","火山","洪水","野火","建国","大事记","今昔对照","新世界","按键说明","返回","追踪一生","世界日报","列国志"};
+static const char *const name[K+1]={"Wild","Ash","Bay","Sol","Iris","Elm","Fay"};
+static const char *const views[]={"Map","Realm","Wild","Zoom","Life"};
+static const char *const actions[]={"Rain","Forest","Volcano","Flood","Wildfire","New Realm",
+    "History","Then & Now","New World","Controls","Back","Follow a Life","World News","Kingdoms"};
+static const char *const invalid_spot="Try another spot";
+static const char *const no_realm="Need open land and a slot";
 static int px(int i){return (i%W)*SCALE+2;}
 static int py(int i){return (i/W)*SCALE+TOP+2;}
 static int noise(int i) {
@@ -763,104 +766,113 @@ static void marker(const Report *r,int mode){
 }
 
 static void event_text(const Report *r,int x,int y) {
-    static const char *const natural[]={"四方聚落初立","新林舒展","野火蔓延","火山喷发，熔岩涌出",
-        "河流改道","旱情蔓延","洪水漫过低地","海水退去，新陆浮现","雨水浸润大地"};
+    static const char *const natural[]={"First towns rise","Forests spread","Wildfire spreads","Volcano erupts",
+        "A river shifts","Drought spreads","Lowlands flood","New land rises","Rain revives soil"};
     if(r->type<NEW_NATION){text(x,y,natural[r->type],MILK);return;}
-    static const char *const verb[]={"建国","拓建新村","筑起新城","进攻","攻占","脱离","覆灭","动工建房","击退","守住防线"};
+    static const char *const verb[]={" is founded"," adds a town"," builds a city"," attacks "," seizes ",
+        " leaves "," falls"," starts work"," routs "," holds firm"};
     x=text(x,y,name[r->a],mix(banner[r->a],WHITE,13));
-    if(r->type>=ERA_CASTLE){text(x,y,era_title(r->type),MILK);return;}
+    if(r->type>=ERA_CASTLE){text(x+4,y,era_title(r->type),MILK);return;}
     x=text(x,y,verb[r->type-NEW_NATION],MILK);
-    if(r->b && r->type!=REPEL)x=text(x,y,name[r->b],mix(banner[r->b],WHITE,13));
-    if(r->type==REVOLT)text(x,y,"独立",MILK);
+    if(r->b && (r->type==WAR || r->type==CONQUEST || r->type==REVOLT || r->type==ADVANCE))
+        text(x,y,name[r->b],mix(banner[r->b],WHITE,13));
 }
 
 static int date_at(int x,int y,uint32_t value,Ink c) {
-    if(value>=100000000u)x=text(number(x,y,value/100000000u,c),y,"亿",c);
-    else if(value>=10000u){
-        x=text(number(x,y,value/10000u,c),y,"万",c);
-        if(y==2 && value>=10000000u)return x;
-    }
-    else x=number(x,y,value,c);
-    return text(x,y,"年",c);
+    // Leave room for the longest headline even at UINT32_MAX (57 px for the date).
+    x=text(x,y,y==2 || value>=10000u?"Y":"Yr ",c);
+    if(value>=10000000u)return text(number(x,y,value/1000000u,c),y,"M",c);
+    if(value>=100000u)return text(number(x,y,value/1000u,c),y,"K",c);
+    return number(x,y,value,c);
 }
 
 static void keycap(int x,int y,int key) {
-    pill(x,y+1,key==2?25:17,14,3,C(236059));
+    pill(x,y+1,key==2?25:15,14,3,C(236059));
     if(key==2)text(x+2,y,"OK",SUN);
-    else for(int i=0;i<5;i++)h(x+8-i,y+(key?10-i:5+i),2*i+1,SUN);
+    else for(int i=0;i<5;i++)h(x+7-i,y+(key?10-i:5+i),2*i+1,SUN);
 }
 
 static void follow_card(const TideGame *g);
 static void controls(const TideGame *g) {
     if(g->page==MAP){
-        keycap(17,302,0);text(38,302,g->view==FOLLOW?"全图":"图层",MILK);
-        keycap(84,302,1);text(105,302,"倍速",MILK);
-        keycap(152,302,2);text(181,302,g->view==FOLLOW?"生平":"天意",MILK);
-    }else if(g->page==GUIDE)mid(120,302,"按确定返回天意菜单",SUN);
+        keycap(15,302,0);text(32,302,g->view==FOLLOW?"Map":"View",MILK);
+        keycap(77,302,1);text(94,302,"Speed",MILK);
+        keycap(154,302,2);text(181,302,g->view==FOLLOW?"Bio":"Menu",MILK);
+    }else if(g->page==GUIDE)mid(120,302,"Press OK for the menu",SUN);
+    else if(g->page==COURTS && !g->world.nation[g->row+1].area)mid(120,302,"Hold OK to go back",MUTED);
     else{
-        const char *move=(g->page==BOOK||g->page==CHRONICLE||g->page==PAPER)?"翻阅":g->page==PAST?"对照":g->page==TARGET?"移动":"选择";
-        const char *press=(g->page==BOOK||g->page==COURTS)?"定位":g->page==CHRONICLE?"返回":g->page==PAPER?"退出":g->page==PAST?"退出":g->page==TARGET?
-            (g->stage==3?"施展":"继续"):"确认";
-        keycap(13,302,0);keycap(31,302,1);text(50,302,move,MILK);
-        keycap(87,302,2);text(114,302,press,MILK);
-        text(151,302,"长按返回",MUTED);
+        const char *move=g->page==BOOK?"Read":g->page==PAST||g->page==PAPER?"Flip":
+            g->page==TARGET?"Aim":g->page==CHRONICLE?"Log":"Pick";
+        const char *press=g->page==BOOK||g->page==COURTS?"Go":g->page==PAST||g->page==PAPER?"Exit":
+            g->page==CHRONICLE?"Back":g->page==TARGET?(g->stage==3?"Use":"Next"):"Set";
+        keycap(15,302,0);keycap(31,302,1);
+        int x=text(47,302,move,MILK)+5;
+        keycap(x,302,2);text(x+27,302,press,MILK);
+        text(151,302,"Hold OK",MUTED);
+        // Return arrow beside the long-press hint.
+        h(215,311,10,MUTED);box(224,306,1,6,MUTED);
+        line(215,311,218,308,MUTED);line(215,311,218,314,MUTED);
     }
 }
 
 static void caption(const TideGame *g,const TideWorld *w) {
     int y=281;
     if(g->page==TARGET){
-        const char *const steps[]={"选一列区域","选一行区域","微调左右","微调上下"};
+        const char *const steps[]={"Pick a column","Pick a row","Move left/right","Move up/down"};
         if(g->pos/W>=H-8)y=21;
-        pill(28,y-1,184,18,5,DEEP);
-        if(g->notice==INVALID)mid(120,y,"此处无效，请换位置",SUN);
-        else if(g->notice==NO_NEW)mid(120,y,"需有空地和空余国位",SUN);
+        pill(7,y-1,226,18,5,DEEP);
+        if(g->notice==INVALID)mid(120,y,invalid_spot,SUN);
+        else if(g->notice==NO_NEW)mid(120,y,no_realm,SUN);
         else{
-            text(43,y,actions[g->cursor],SUN);
-            mid(142,y,steps[g->stage],MILK);
+            int x=(SW-width(actions[g->cursor])-8-width(steps[g->stage]))/2;
+            x=text(x,y,actions[g->cursor],SUN);
+            text(x+8,y,steps[g->stage],MILK);
         }
         return;
     }
     if(g->page!=MAP)return;
     if(g->view==FOLLOW){follow_card(g);return;}
     const char *tip=0;
-    if(g->save_error)tip="保存失败，进度暂存内存";
-    else if(g->notice==SAVED)tip="已保存当前世界";
-    else if(g->paused)tip="长按上键继续";
+    if(g->save_error)tip="Save failed - memory only";
+    else if(g->notice==SAVED)tip="World saved";
+    else if(g->paused)tip="Hold UP to resume";
     else if(g->notice==LOOK){
-        static const char *const hint[]={"山河、聚落与国界","查看各国领土","只看山河与草木","两倍近景，自动跟随"};
+        static const char *const hint[]={"Towns and borders","View each kingdom",
+            "Land, water and forests","Auto-follow, 2x zoom"};
         tip=hint[g->view];
-    }else if(g->notice==SPEED)tip="一倍速看小人最清楚";
-    else if(w->year<7 && g->view==GEO)tip="按确定，追踪一个人的一生";
+    }else if(g->notice==SPEED)tip="Try 1x to watch villagers";
+    else if(w->year<7 && g->view==GEO)tip="OK opens the menu";
     if(tip){
         int len=width(tip)+18;
         pill((SW-len)/2,y-1,len,18,5,DEEP);
         mid(120,y,tip,g->save_error?CORAL:SUN);
     }else if(g->view==CLOSE_UP){
-        const char *action="村民劳作";
+        const char *action="Villagers at work";
         int id=owner(w,g->watch);
         for(int j=0;j<LOG_SIZE && j<(int)w->reports;j++){
             const Report *r=&w->log[j];
             if(w->year-r->year>1)break;
             if(r->pos!=g->watch)continue;
-            if(r->type==NEW_TOWN || r->type==CAPITAL)action="房屋落成";
-            if(r->type==ADVANCE || r->type==CONQUEST)action="攻下领地";
+            if(r->type==NEW_TOWN || r->type==CAPITAL)action="Work complete";
+            if(r->type==ADVANCE || r->type==CONQUEST)action="Territory captured";
             break;
         }
         for(int i=1;i<=K;i++){
             const Activity *a=&w->jobs[i-1];
             if(a->work && a->site==g->watch){
-                id=i;action=a->work<3?"搬运木料":a->work<5?"搭架砌墙":"铺设屋顶";
+                id=i;action=a->work<3?"Hauling timber":a->work<5?"Building walls":"Laying the roof";
             }
             if(a->march && w->nation[i].target==g->watch){
-                id=i;action=a->march<CLASH?"列阵进军":a->march>=RESOLVE?"败军撤退":
-                    siege_town(w,g->watch,w->nation[i].foe)>=0?"围城攻坚":"短兵相接";
+                id=i;action=a->march<CLASH?"Marching":a->march>=RESOLVE?"Retreating":
+                    siege_town(w,g->watch,w->nation[i].foe)>=0?"Laying siege":"Troops clash";
                 break;
             }
         }
-        pill(65,y-1,110,18,5,DEEP);
-        text(72,y,name[id],id?mix(banner[id],WHITE,14):MUTED);
-        text(108,y,action,MILK);
+        int len=width(name[id])+8+width(action);
+        int x=(SW-len)/2;
+        pill(x-9,y-1,len+18,18,5,DEEP);
+        x=text(x,y,name[id],id?mix(banner[id],WHITE,14):MUTED);
+        text(x+8,y,action,MILK);
     }else if(g->event_ms && !(g->view==WILD && g->focus.type>=NEW_NATION)){
         const Report *r=&g->focus;
         if(r->pos/W>=H-8)y=21;
@@ -872,26 +884,27 @@ static void caption(const TideGame *g,const TideWorld *w) {
 static void hud(const TideGame *g,const TideWorld *w){
     box(0,0,SW,20,DEEP);
     box(0,300,SW,20,DEEP);
-    date_at(17,2,w->year,SUN);
-    static const char *const seasons[]={"春","夏","秋","冬"};
+    date_at(15,2,w->year,SUN);
+    static const char *const seasons[]={"Spr","Sum","Fall","Win"};
     int light=wild_light(w,g->part);
     if(light==WILD_NIGHT){
-        oval(79,9,4,4,MILK);oval(81,7,3,3,DEEP);
-    }else {star(79,9,5,light==WILD_DAY?SUN:CORAL);oval(79,9,3,3,GOLD);}
-    text(87,2,seasons[wild_season(w)],MUTED);
-    mid(124,2,g->page==PAST ? (g->row ? "当下" : "开局") : views[g->view],MILK);
-    if(g->paused || g->page!=MAP)text(154,2,"暂停",MUTED);
-    else if(g->speed==SLOW)text(151,2,"慢放",SUN);
+        oval(78,9,4,4,MILK);oval(80,7,3,3,DEEP);
+    }else {star(78,9,5,light==WILD_DAY?SUN:CORAL);oval(78,9,3,3,GOLD);}
+    text(86,2,seasons[wild_season(w)],MUTED);
+    mid(149,2,g->page==PAST ? (g->row ? "Now" : "Then") : views[g->view],MILK);
+    if(g->paused || g->page!=MAP){
+        box(182,5,4,10,MUTED);box(189,5,4,10,MUTED);
+    }else if(g->speed==SLOW)mid(189,2,"1/4",SUN);
     else {
-        int s=number(154,2,(uint32_t)tide_rates[g->speed],MUTED);
-        text(s,2,"倍",MUTED);
+        int s=number(g->speed==2?175:180,2,(uint32_t)tide_rates[g->speed],MUTED);
+        text(s,2,"x",MUTED);
     }
     if(g->battery>=0){
-        box(198,6,19,9,MUTED);box(217,8,2,5,MUTED);box(199,7,17,7,DEEP);
-        box(200,8,imin(g->battery,100)*15/100,5,g->battery<16?CORAL:MUTED);
+        box(205,6,19,9,MUTED);box(224,8,2,5,MUTED);box(206,7,17,7,DEEP);
+        box(207,8,imin(g->battery,100)*15/100,5,g->battery<16?CORAL:MUTED);
     } else {
         for(int i=1;i<=K;i++)if(w->nation[i].area)
-            box(194+i*4,7,3,6,banner[i]);
+            box(201+i*4,7,3,6,banner[i]);
     }
     controls(g);
     caption(g,w);
@@ -921,51 +934,52 @@ static void panel(int x,int y,int w,int d){
 }
 
 static void menu(const TideGame *g){
-    const char *const help[]={"让干旱的土地复苏","让林地连成一片","让熔岩覆盖这片土地","让水淹没周围低地",
-        "引燃附近的森林","在空地上建立新国家","查看最近十二件大事","对照最初与现在的地图","生成一张新地图","查看短按与长按操作","继续观看世界演化",
-        "选一个人，跟随他的脚步","十年要闻与山海见闻","王朝兴衰与各国都城"};
-    panel(10,27,220,266);
+    const char *const help[]={"Soak dry land","Grow a forest","Cover the area in lava","Flood nearby lowlands",
+        "Set a forest on fire","Settle unclaimed land","Read the last 12 events","Compare then and now",
+        "Generate a new map","Learn the controls","Return to the map",
+        "Watch a life unfold","A decade in review","Meet the rulers"};
+    panel(7,27,226,266);
     if(g->pointed){
-        text(39,40,"选定位置",SUN);
-        int x=number(124,40,g->pos%W+1,MILK);
-        x=text(x,40," , ",MUTED);number(x,40,g->pos/W+1,MILK);
-    } else mid(120,40,"万象沙盘 2.0",SUN);
+        text(57,40,"Target",SUN);
+        int x=number(127,40,g->pos%W+1,MILK);
+        x=text(x,40,", ",MUTED);number(x,40,g->pos/W+1,MILK);
+    } else mid(120,40,"Living Atlas 2.0",SUN);
     for(int j=0;j<MENU_SIZE;j++){
-        int i=menu_order[j],x=70+j%2*100,y=69+25*(j/2)+(j>=6?6:0);
-        if(i==g->cursor)pill(x-46,y-4,92,23,5,SUN);
+        int i=menu_order[j],x=66+j%2*108,y=69+25*(j/2)+(j>=6?6:0);
+        if(i==g->cursor)pill(x-53,y-4,106,23,5,SUN);
         mid(x,y,actions[i],i==g->cursor?DEEP:j<6?C(98dfcb):j<12?MILK:MUTED);
     }
     h(28,138,184,C(37615b));
     h(28,247,184,C(37615b));
-    if(g->notice==INVALID)mid(120,260,"此处无效，请换位置",CORAL);
-    else if(g->notice==NO_NEW)mid(120,260,"需有空地和空余国位",SUN);
+    if(g->notice==INVALID)mid(120,260,invalid_spot,CORAL);
+    else if(g->notice==NO_NEW)mid(120,260,no_realm,SUN);
     else mid(120,260,help[g->cursor],MUTED);
 }
 
 static void guide(void){
     panel(12,38,216,244);
-    mid(120,54,"按键说明",SUN);
-    text(90,84,"短按",MUTED);text(160,84,"长按",MUTED);
-    const char *const short_press[]={"图层","倍速","天意"};
-    const char *const long_press[]={"暂停继续","显隐界面","保存进度"};
+    mid(120,54,"Controls",SUN);
+    mid(86,84,"Tap",MUTED);mid(170,84,"Hold",MUTED);
+    const char *const short_press[]={"View","Speed","Menu"};
+    const char *const long_press[]={"Pause/Play","UI on/off","Save game"};
     for(int i=0;i<3;i++){
         int y=111+i*31;
-        keycap(34,y,i);text(90,y,short_press[i],MILK);mid(174,y,long_press[i],MILK);
+        keycap(i==2?24:29,y,i);mid(86,y,short_press[i],MILK);mid(170,y,long_press[i],MILK);
     }
     h(26,202,188,C(37615b));
-    mid(120,215,"长按约半秒",SUN);
-    mid(120,239,"子页长按确定返回",MUTED);
+    mid(120,215,"Hold for half a second",SUN);
+    mid(120,239,"Hold OK to go back",MUTED);
 }
 
 static void book(const TideGame *g) {
     panel(7,26,226,268);
-    mid(120,34,"大事记",SUN);
+    mid(120,34,"History",SUN);
     const TideWorld *w=&g->world;
     for(int i=0;i<LOG_SIZE && (unsigned)i<w->reports;i++){
         const Report *r=&w->log[i];
         int y=55+i*19;
         if(g->row==i)pill(12,y-1,216,18,4,C(2c5357));
-        int x=date_at(16,y,r->year,MUTED);
+        int x=date_at(15,y,r->year,MUTED);
         event_text(r,x+5,y);
     }
 }
@@ -999,11 +1013,11 @@ const uint16_t *tide_render(const TideGame *g,const TideWorld *w) {
     if(g->page==GUIDE)guide();
     if(g->page==RESET){
         panel(18,104,204,112);
-        mid(120,119,"生成新世界",SUN);
-        mid(120,145,"将替换本世界和存档",MILK);
+        mid(120,119,"Make a new world?",SUN);
+        mid(120,145,"This replaces your save",MILK);
         pill(g->row?126:36,177,78,25,5,SUN);
-        mid(75,182,"保留",g->row?MILK:DEEP);
-        mid(165,182,"重开",g->row?DEEP:MILK);
+        mid(75,182,"Keep",g->row?MILK:DEEP);
+        mid(165,182,"Replace",g->row?DEEP:MILK);
     }
     return frame;
 }

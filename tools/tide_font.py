@@ -1,4 +1,4 @@
-"""Rasterize a fixed Chinese UI subset, or verify the checked-in glyph table."""
+"""Rasterize the Atlas UI subset, or verify the checked-in glyph table."""
 import ast
 import re
 import sys

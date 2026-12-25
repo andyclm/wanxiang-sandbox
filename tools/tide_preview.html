@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a2125">
-<title>万象沙盘 2.0 · 一生</title>
+<title>Living Atlas 2.0 · Follow a Life</title>
 <style>
 * {box-sizing:border-box}
 :root {--ivory:#f6f1d8; --gold:#ecd18d; --pale:#a6c8bf; --line:#365654; --night:#0a2125}
-body {margin:0;color:var(--ivory);font:15px/1.6 system-ui,"PingFang SC",sans-serif;background:radial-gradient(ellipse at 64% 45%, #174444,transparent 67%),var(--night)}
+body {margin:0;color:var(--ivory);font:15px/1.6 system-ui,sans-serif;background:radial-gradient(ellipse at 64% 45%, #174444,transparent 67%),var(--night)}
 main {min-height:100svh;display:flex;align-items:center;justify-content:center;gap:clamp(40px,6vw,100px);padding:24px}
 aside {width:305px;flex:none}
 header {display:flex;align-items:center;gap:13px}
 header svg {width:42px;flex:none}
-h1 {font:600 40px/1.2 "Songti SC","STSong",serif;letter-spacing:.12em;margin:0}
-header small {color:var(--gold);font:11px ui-monospace,monospace;letter-spacing:.36em}
+h1 {font:600 36px/1.2 Georgia,serif;letter-spacing:.01em;margin:0}
+header small {color:var(--gold);font:11px ui-monospace,monospace;letter-spacing:.27em}
 p {color:var(--pale);text-wrap:pretty;margin:20px 0 28px;line-height:1.9}
 .legend {border-block:1px solid var(--line);padding:18px 0 21px}
-h2 {font-size:13px;letter-spacing:.13em;margin:0 0 14px;font-weight:500;color:#a6c8bf}
+h2 {font-size:13px;letter-spacing:.04em;margin:0 0 14px;font-weight:500;color:#a6c8bf}
 h2 small {float:right;letter-spacing:.03em;font-weight:400}
 #bar {display:flex;gap:2px;height:7px;border-radius:3px;overflow:hidden;background:var(--night)}
 #bar div {background:var(--color);transition:flex-grow .42s}
@@ -80,8 +80,8 @@ sup{font:500 14px ui-monospace,monospace;letter-spacing:.04em;color:var(--gold);
 #person{font-size:19px;letter-spacing:.05em;font-weight:550}
 #job{color:#91c5b6;font-size:14px;margin-top:2px}
 #event{color:#c6d9cc;font-size:14px;padding:13px 0 15px}
-.quick{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
-.quick button{font-size:14px;min-height:42px}
+.quick{display:grid;grid-template-columns:1.22fr 1.1fr 1fr;gap:6px}
+.quick button{font-size:13px;min-height:42px;padding:4px 2px;line-height:1.2}
 #follow{background:#ffda85;color:#173439;border:1px solid #ffda85;font-weight:650}
 #follow:hover{background:#ffe6ae}
 .controls{margin-top:18px}.shortcuts{margin-top:3px}
@@ -98,10 +98,10 @@ h2{margin-bottom:11px}
   main{padding:12px 13px 26px;gap:14px}
   .map{order:1;width:min(calc(100vw - 42px),47svh,450px);margin:0 0 5px}
   .map:before{inset:-6px}.map:after{inset:-8px}
-  .subject{order:2;width:min(100%,450px);margin:0;padding:0;border:0;display:grid;grid-template-columns:1fr auto;gap:7px}
+  .subject{order:2;width:min(100%,450px);margin:0;padding:0;border:0;display:grid;grid-template-columns:1fr;gap:6px}
   #icon{width:36px;height:36px}.who{gap:9px}
   #person{font-size:14px}#job{font-size:12px;margin:0}
-  #event{padding:0;font-size:12px;align-self:center}
+  #event{padding:0 0 0 45px;font-size:12px;line-height:1.4}
   .quick{grid-column:1/-1}.quick button{min-height:36px}
   .controls{order:3;margin-top:0}.controls button{padding:9px 1px;gap:5px}
   .shortcuts{order:4;margin-top:-13px}
@@ -119,33 +119,33 @@ h2{margin-bottom:11px}
       <path d="M24 1L28 20 47 24 28 28 24 47 20 28 1 24 20 20Z" fill="#0a2125"/>
       <path fill="#ecd18d" stroke="none" d="M24 1L24 24 20 20ZM47 24L24 24 28 20ZM24 47L24 24 28 28ZM1 24L24 24 20 28Z"/>
     </svg>
-    <div><h1>万象沙盘<sup>2.0</sup></h1><small>LIVING ATLAS &nbsp; / &nbsp; 一 生</small></div>
+    <div><h1>Living Atlas<sup>2.0</sup></h1><small>FOLLOW A LIFE</small></div>
   </header>
-  <section class="subject" aria-label="人物追踪">
+  <section class="subject" aria-label="Follow a Life">
     <div class="who"><canvas id="icon" width="16" height="16" aria-hidden="true"></canvas><div><strong id="person"></strong><div id="job"></div></div></div>
     <div id="event"></div>
-    <div class="quick"><button id="follow">追踪一生</button><button id="paper">世界日报</button><button id="court">列国志</button></div>
+    <div class="quick"><button id="follow">Follow a Life</button><button id="paper">World News</button><button id="court">Kingdoms</button></div>
   </section>
-  <section class="legend" aria-label="各国领土图例">
-    <h2>六国疆域<small>占据的地格数</small></h2>
+  <section class="legend" aria-label="Territory by kingdom">
+    <h2>Six Kingdoms<small>Tiles held</small></h2>
     <div id="bar" aria-hidden="true"></div>
     <div id="countries"></div>
   </section>
-  <section class="controls" aria-label="掌机按键">
-    <button aria-keyshortcuts="ArrowUp" title="长按暂停或继续"><span>↑</span><b>换图层</b></button>
-    <button aria-keyshortcuts="ArrowDown" title="长按显隐界面"><span>↓</span><b>换倍速</b></button>
-    <button aria-keyshortcuts="Enter Space" title="长按保存或返回"><span>OK</span><b>天意</b></button>
+  <section class="controls" aria-label="Device controls">
+    <button aria-keyshortcuts="ArrowUp" title="Hold to pause or resume"><span>↑</span><b>View</b></button>
+    <button aria-keyshortcuts="ArrowDown" title="Hold to hide or show the UI"><span>↓</span><b>Speed</b></button>
+    <button aria-keyshortcuts="Enter Space" title="Hold to save or go back"><span>OK</span><b>Menu</b></button>
   </section>
-  <section class="shortcuts" aria-label="长按快捷操作">
-    <button class="shortcut">暂停</button>
-    <button class="shortcut">隐藏界面</button>
-    <button class="shortcut">保存</button>
+  <section class="shortcuts" aria-label="Hold shortcuts">
+    <button class="shortcut">Pause</button>
+    <button class="shortcut">Hide UI</button>
+    <button class="shortcut">Save</button>
   </section>
-  <div class="hints">键盘 <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> 对应三个按键。长按半秒使用下排功能。<span id="tip">点地图可施展天意。</span></div>
-  <div class="status" role="status">正在生成世界…</div>
+  <div class="hints">Use <kbd>↑</kbd> and <kbd>↓</kbd>. Press <kbd>Enter</kbd> or <kbd>Space</kbd> for OK. Hold a key for half a second to use the shortcut below it. <span id="tip">Tap the map to choose an action.</span></div>
+  <div class="status" role="status">Creating your world…</div>
 </aside>
-<section class="map" aria-label="实时沙盘">
-  <canvas id="world" width="240" height="320" aria-label="万象沙盘地图，点击选择施展天意的位置"></canvas>
+<section class="map" aria-label="Live world">
+  <canvas id="world" width="240" height="320" aria-label="Living Atlas map. Tap a location to choose an action."></canvas>
 </section>
 </main>
 <script>
@@ -156,14 +156,14 @@ h2{margin-bottom:11px}
   const canvas = document.querySelector('#world');
   const ctx = canvas.getContext('2d', {alpha: false});
   const frame = ctx.createImageData(240, 320);
-  const storeKey = 'wanxiang.atlas.2';
+  const storeKey = 'living-atlas.en.2';
   const saveLimit = 7980;
   const holdMs = 500;
   let game, held, lastTick, lastSave, running = false, raf;
   let restoreFailed = false;
 
 
-  const countries = ['赤岚','海陵','朝金','紫宸','碧川','桃源'];
+  const countries = ['Ash','Bay','Sol','Iris','Elm','Fay'];
   const colors = ['#fa665a','#589eff','#ffbd38','#c484ee','#26c5a3','#ff87a8'];
   const shortcuts = Array.from(document.querySelectorAll('.shortcut'));
   const labels = countries.map((label,i)=>{
@@ -176,7 +176,7 @@ h2{margin-bottom:11px}
     document.querySelector('#bar').append(bar);
     return {item,bar,number};
   });
-  const names = ['换图层','换倍速','天意'];
+  const names = ['View','Speed','Menu'];
   const text = (node,value)=>{ if(node.textContent!==value)node.textContent=value; };
   const decoder=new TextDecoder();
   function label(n) {
@@ -213,11 +213,11 @@ h2{margin-bottom:11px}
     const info=game.game_info, watching=info(9)===4;
     const person=label(14),age=info(15),generation=info(18),role=label(25),country=info(26);
     const act=label(16),event=label(27);
-    text(byId('person'),person+' · '+age+' 岁');
-    text(byId('job'),[countries[country-1]||'荒野',role,act].join(' · '));
-    text(byId('event'),'第 '+generation+' 代　'+info(28)+' 岁 '+event);
-    text(byId('follow'),watching?'查看生平':'跟随'+person);
-    text(byId('tip'),!active?'按 Esc 或长按确定返回。':watching?'确定查看年谱或跟随后人，上键回到地图。':'按确定可选择其他人物，点地图可施展天意。');
+    text(byId('person'),person+' · Age '+age);
+    text(byId('job'),[countries[country-1]||'Wild',role,act].join(' · '));
+    text(byId('event'),'Gen '+generation+' · Age '+info(28)+' · '+event);
+    text(byId('follow'),watching?'View Bio':'Follow '+person);
+    text(byId('tip'),!active?'Press Esc or hold OK to go back.':watching?'Press OK for Life Story or Follow Heir. Press ↑ to return to the map.':'Press OK and choose Follow a Life to meet the villagers. Tap the map to choose an action.');
     const id=[person,age,role,info(19)].join('/');
     if(id!==portraitKey){
       portraitKey=id;
@@ -227,12 +227,12 @@ h2{margin-bottom:11px}
       }
       icon.putImageData(bust,0,0);
     }
-    const row=watching?['回全图','换倍速','看生平']:names;
-    keys.forEach((button,i) => text(button.querySelector('b'),active ? row[i] : ['上一项','下一项','确定'][i]));
+    const row=watching?['Map','Speed','Bio']:names;
+    keys.forEach((button,i) => text(button.querySelector('b'),active ? row[i] : ['Previous','Next','Select'][i]));
     canvas.style.cursor=active && !watching?'crosshair':'default';
-    text(shortcuts[0], game.game_info(7)?'继续':'暂停');
-    text(shortcuts[1], game.game_info(8)?'显示界面':'隐藏界面');
-    text(shortcuts[2], active?'保存':'返回');
+    text(shortcuts[0], game.game_info(7)?'Resume':'Pause');
+    text(shortcuts[1], game.game_info(8)?'Show UI':'Hide UI');
+    text(shortcuts[2], active?'Save':'Back');
     shortcuts[0].disabled=shortcuts[1].disabled=!active;
     labels.forEach(({item,bar,number},i)=>{
       const count = game.game_info(i+1);
@@ -270,7 +270,7 @@ h2{margin-bottom:11px}
 
   function load() {
     try {
-      const value = localStorage.getItem(storeKey) ?? localStorage.getItem("wanxiang.atlas.1");
+      const value = localStorage.getItem(storeKey) ?? localStorage.getItem("living-atlas.en.1");
       if (value === null) return;
       const data = Uint8Array.from(atob(value), c => c.charCodeAt(0));
       if (data.length > 0 && data.length <= saveLimit) {
@@ -294,10 +294,10 @@ h2{margin-bottom:11px}
       const data = new Uint8Array(game.memory.buffer, ptr, size);
       localStorage.setItem(storeKey, btoa(String.fromCharCode(...data)));
       game.game_status(-1, 0);
-      status('进度已保存在本机');
+      status('Saved in this browser');
     } catch {
       game.game_status(-1, 1);
-      status(restoreFailed ? '存档异常，本局仅试玩' : '无法存档，本局仅试玩', true);
+      status(restoreFailed ? 'Could not read your save. This session will not be saved.' : 'Storage unavailable. This session will not be saved.', true);
     }
   }
 
@@ -425,7 +425,7 @@ h2{margin-bottom:11px}
   boot().catch(error => {
     running = false;
     game = null;
-    status('加载失败，请重新打开完整试玩文件', true);
+    status('Could not load the game. Reopen the full HTML file.', true);
     console.error(error);
   });
 })();
